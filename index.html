@@ -1,1 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SIMULACRA: LOST SIGNAL</title>
+<style>
+body {
+  margin: 0;
+  font-family: monospace;
+  background: black;
+  color: #0f0;
+  overflow: hidden;
+}
+
+#phone {
+  width: 360px;
+  height: 640px;
+  border: 4px solid #222;
+  margin: 20px auto;
+  background: #050505;
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 0 20px #0f0;
+}
+
+#screen {
+  flex: 1;
+  padding: 10px;
+  overflow-y: auto;
+}
+
+.message {
+  margin: 6px 0;
+  padding: 8px;
+  border-radius: 6px;
+  animation: fadeIn 0.3s ease;
+}
+
+.you { background: #0f0; color: black; }
+.them { background: #111; }
+
+#inputBox {
+  display: flex;
+}
+
+#inputBox input {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  background: black;
+  color: #0f0;
+}
+
+#inputBox button {
+  padding: 10px;
+  border: none;
+  background: #0f0;
+  cursor: pointer;
+}
+
+#glitch {
+  position: fixed;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  background: repeating-linear-gradient(
+    0deg,
+    rgba(0,255,0,0.15),
+    rgba(0,255,0,0.15) 2px,
+    transparent 2px,
+    transparent 4px
+  );
+}
+
+#jumpscare {
+  position: fixed;
+  top:0; left:0;
+  width:100%; height:100%;
+  background-size: cover;
+  background-position: center;
+  display:none;
+  z-index:999;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+</style>
+</head>
+<body>
+
+<div id="phone">
+  <div id="screen"></div>
+  <div id="inputBox">
+    <input id="textInput" placeholder="Type message...">
+    <button onclick="sendMessage()">Send</button>
+  </div>
+</div>
+
+<div id="glitch"></div>
+<div id="jumpscare"></div>
+
+<audio id="scareSound" src="https://www.myinstants.com/media/sounds/movie_1.mp3"></audio>
+
+<script>
+let stage = 0;
+const screen = document.getElementById('screen');
+
+function addMessage(text, cls) {
+  const msg = document.createElement('div');
+  msg.className = 'message ' + cls;
+  msg.innerText = text;
+  screen.appendChild(msg);
+  screen.scrollTop = screen.scrollHeight;
+}
+
+function glitch() {
+  const g = document.getElementById('glitch');
+  g.style.opacity = 1;
+  setTimeout(() => g.style.opacity = 0, 150);
+}
+
+function jumpscare(img) {
+  const j = document.getElementById('jumpscare');
+  const sound = document.getElementById('scareSound');
+  j.style.backgroundImage = `url(${img})`;
+  j.style.display = 'block';
+  sound.play();
+  setTimeout(() => j.style.display = 'none', 700);
+}
+
+function sendMessage() {
+  const input = document.getElementById('textInput');
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, 'you');
+  input.value = '';
+  setTimeout(() => respond(text), 800);
+}
+
+function respond(text) {
+  switch(stage) {
+    case 0:
+      addMessage("hello...?", 'them');
+      break;
+
+    case 1:
+      addMessage("you opened something you shouldn't.", 'them');
+      glitch();
+      break;
+
+    case 2:
+      addMessage("do you see it too?", 'them');
+      break;
+
+    case 3:
+      addMessage("look behind you.", 'them');
+      jumpscare('https://i.imgur.com/8QZ7Z7R.jpg');
+      break;
+
+    case 4:
+      addMessage("it knows your name.", 'them');
+      break;
+
+    case 5:
+      if (text.toLowerCase().includes('who')) {
+        addMessage("i was like you once.", 'them');
+      } else {
+        addMessage("stop typing.", 'them');
+      }
+      break;
+
+    case 6:
+      addMessage("it is inside your device.", 'them');
+      glitch();
+      break;
+
+    case 7:
+      jumpscare('https://i.imgur.com/Z6X8K0k.jpg');
+      addMessage("did you see its face?", 'them');
+      break;
+
+    case 8:
+      addMessage("it watches through the screen.", 'them');
+      break;
+
+    case 9:
+      addMessage("don't trust anything anymore.", 'them');
+      break;
+
+    case 10:
+      jumpscare('https://i.imgur.com/WP7dKXK.jpg');
+      addMessage("RUN.", 'them');
+      document.body.style.background = 'darkred';
+      break;
+
+    default:
+      if (Math.random() < 0.3) {
+        jumpscare('https://i.imgur.com/8QZ7Z7R.jpg');
+      }
+      addMessage(["...","it is closer","why are you still here","leave now","too late"][Math.floor(Math.random()*5)], 'them');
+      glitch();
+  }
+
+  stage++;
+}
+
+// intro loop
+setTimeout(() => addMessage("Unknown Contact is typing...", 'them'), 1000);
+
+// random glitch events
+setInterval(() => {
+  if (Math.random() < 0.2) glitch();
+}, 3000);
+
+// random ambient messages
+setInterval(() => {
+  if (stage > 5 && Math.random() < 0.25) {
+    addMessage("[corrupted data]", 'them');
+  }
+}, 5000);
+
+</script>
+
+</body>
+</html>
 
